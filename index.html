@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>にじいろモンスター：ともだち100人できるかな？</title>
+    <style>
+        /* 添付いただいた手書き風フォントの読み込み */
+        @font-face {
+            font-family: 'NHHandwriting';
+            src: url('NHHandwriting-Medium.otf') format('opentype');
+        }
+
+        :root {
+            --primary-color: #4A90E2;
+            --success-color: #2ECC71;
+            --danger-color: #E74C3C;
+            --warning-color: #F1C40F;
+            --bg-color: #EBF3F9;
+            --font-family: 'NHHandwriting', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #2C3E50;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+            border: 4px solid #BADC58;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 3px dashed #BADC58;
+            padding-bottom: 10px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: #6AB04C;
+            text-shadow: 1px 1px 0px #FFF;
+        }
+
+        .points-display {
+            font-size: 22px;
+            background: #FFEAA7;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 2px solid #F1C40F;
+            box-shadow: 0 4px 0px #F1C40F;
+        }
+
+        /* ふりがな・日本語訳用スタイル */
+        .translation {
+            display: block;
+            font-size: 14px;
+            color: #7f8c8d;
+            font-weight: normal;
+            margin-top: 3px;
+        }
+
+        .ruby {
+            font-size: 11px;
+            color: #95a5a6;
+            display: block;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        /* モード選択 */
+        .mode-selection {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .mode-card {
+            background: #F6F8FA;
+            border: 3px solid #DFE4EA;
+            border-radius: 18px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary-color);
+            background: #EDF2FA;
+            box-shadow: 0 6px 12px rgba(74, 144, 226, 0.15);
+        }
+
+        .mode-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .mode-desc {
+            font-size: 15px;
+            color: #57606F;
+            font-weight: bold;
+        }
+
+        /* ゲームメインエリア */
+        .game-play-area {
+            display: none;
+        }
+
+        /* にじモン表示 */
+        .monster-box {
+            background: linear-gradient(180deg, #FFFFFF, #F1F2F6);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 3px solid #CED6E0;
+            position: relative;
+        }
+
+        .monster-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FF7675, #74B9FF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            margin: 0 auto 10px auto;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .monster-name {
+            font-size: 18px;
+            font-weight: bold;
+            background: #74B9FF;
+            color: white;
+            padding: 2px 12px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .speech-bubble {
+            background: white;
+            border: 3px solid #74B9FF;
+            border-radius: 18px;
+            padding: 12px 15px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 5px;
+            position: relative;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 90%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .speech-bubble-text {
+            font-size: 22px;
+            color: #2c3e50;
+        }
+
+        .speech-bubble-trans {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 5px;
+            border-top: 1px dashed #DDD;
+            padding-top: 4px;
+            width: 100%;
+        }
+
+        .btn-audio {
+            background: #9B59B6;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-left: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 3px 0 #8E44AD;
+        }
+
+        .btn-audio:hover {
+            background: #8E44AD;
+        }
+        
+        .btn-audio:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #8E44AD;
+        }
+
+        /* プレイヤーのアクションエリア */
+        .player-panel {
+            background: #FFF;
+            border: 3px solid #A4B0BE;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .instruction {
+            font-size: 18px;
+            color: #2F3542;
+            margin-bottom: 12px;
+            font-weight: bold;
+            background: #F1F2F6;
+            padding: 4px 15px;
+            border-radius: 10px;
+        }
+
+        .target-item-badge {
+            background: #FF6B81;
+            color: white;
+            font-size: 24px;
+            padding: 6px 20px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 4px 0 #E04D62;
+            animation: bounce 1s infinite alternate;
+        }
+
+        .target-item-badge span {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        /* ボタンデザイン */
+        .btn {
+            font-family: var(--font-family);
+            font-size: 18px;
+            font-weight: bold;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            margin: 5px;
+            box-shadow: 0 5px 0px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0px rgba(0,0,0,0.15);
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn-warning { background-color: var(--warning-color); color: #2C3E50; }
+        .btn-nav { background-color: #747D8C; color: white; }
+
+        .choices-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .choice-card-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 20px;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.1);
+            transition: transform 0.1s;
+        }
+        .choice-card-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.1);
+        }
+        .btn-choice-yes { background-color: #2ECC71; color: white; }
+        .btn-choice-no { background-color: #E74C3C; color: white; }
+
+        /* 音声認識インジケータ */
+        .mic-indicator {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            color: var(--danger-color);
+            margin: 10px 0;
+            background: #FFEAA7;
+            padding: 8px 16px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .pulse {
+            width: 14px;
+            height: 14px;
+            background: var(--danger-color);
+            border-radius: 50%;
+            animation: pulse-animation 1.2s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.4); opacity: 1; }
+            100% { transform: scale(0.8); opacity: 0.5; }
+        }
+
+        .feedback-text {
+            font-size: 16px;
+            font-style: italic;
+            color: #2F3542;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+
+        /* 判定星演出 */
+        .stars-container {
+            font-size: 28px;
+            color: var(--warning-color);
+            margin: 5px 0;
+            height: 35px;
+        }
+
+        /* ガチャセクション */
+        .gacha-section {
+            border-top: 3px dashed #BADC58;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .gacha-area {
+            background: #F1F2F6;
+            border-radius: 18px;
+            padding: 12px;
+            border: 2px solid #DFE4EA;
+        }
+
+        /* オリジナルデザインスタンプ表示用 */
+        .collection-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px 0 5px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stamp-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            max-height: 240px;
+            overflow-y: auto;
+            background: #E4F1FE;
+            padding: 12px;
+            border-radius: 16px;
+            border: 3px solid #A29BFE;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* オリジナルスタンプの見た目 (ゲージ状に潰れないように最小の高さを指定) */
+        .stamp-cell {
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            min-height: 70px;
+            background: #FFF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1), inset 0 -2px 5px rgba(0,0,0,0.1);
+            border: 2px dashed #B2BEC3;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .stamp-cell.active {
+            border: 2px solid #FFF;
+            background: radial-gradient(circle, #FFF 40%, #FFEAA7 100%);
+        }
+
+        /* スタンプ内グラフィック */
+        .stamp-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .stamp-emoji {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .stamp-label {
+            font-size: 8px;
+            font-weight: bold;
+            background: #FF7675;
+            color: white;
+            padding: 1px 4px;
+            border-radius: 4px;
+            margin-top: 2px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* 各種オリジナル台紙デザインバリエーション */
+        .stamp-cell.type-star { background: radial-gradient(circle, #FFF 30%, #FFF9C4 100%); border-color: #F1C40F; }
+        .stamp-cell.type-star .stamp-label { background: #F1C40F; color: #2C3E50; }
+
+        .stamp-cell.type-heart { background: radial-gradient(circle, #FFF 30%, #FFCDD2 100%); border-color: #E91E63; }
+        .stamp-cell.type-heart .stamp-label { background: #E91E63; }
+
+        .stamp-cell.type-rainbow { background: radial-gradient(circle, #FFF 30%, #E8F5E9 100%); border-color: #2ECC71; }
+        .stamp-cell.type-rainbow .stamp-label { background: #2ECC71; }
+
+        .stamp-cell.type-special { 
+            background: linear-gradient(135deg, #FFEAA7 0%, #FF7675 50%, #A29BFE 100%); 
+            border-color: #9B59B6;
+            animation: shimmer 2s infinite alternate;
+        }
+        .stamp-cell.type-special .stamp-label { background: #9B59B6; color: white; font-size: 9px; }
+
+        @keyframes shimmer {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(45deg); }
+        }
+
+        /* 獲得スタンプの飛び出すアニメーションをより強調 */
+        @keyframes pop-animation {
+            0% { transform: scale(0.2) rotate(-20deg); filter: brightness(1.5); }
+            50% { transform: scale(1.4) rotate(15deg); filter: brightness(1.2); box-shadow: 0 0 25px rgba(241, 196, 15, 0.8); }
+            100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+        }
+
+        .stamp-cell.new-badge {
+            animation: pop-animation 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards !important;
+            z-index: 10;
+            border: 3px solid #F1C40F !important;
+        }
+
+        /* デカデカオリジナルスタンプ出現エフェクト */
+        .big-stamp-preview {
+            width: 110px;
+            height: 110px;
+            margin: 15px auto;
+            display: none;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(0) scale(1); }
+            20% { transform: rotate(-10deg) scale(1.1); }
+            40% { transform: rotate(10deg) scale(1.1); }
+            60% { transform: rotate(-6deg) scale(1.1); }
+            80% { transform: rotate(6deg) scale(1.1); }
+            100% { transform: rotate(0) scale(1); }
+        }
+
+        /* ガチャ演出用モーダル */
+        .gacha-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .gacha-card {
+            background: #FFF;
+            border-radius: 28px;
+            padding: 30px;
+            text-align: center;
+            max-width: 340px;
+            width: 85%;
+            border: 6px solid #FFD200;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            animation: pop-animation 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .gacha-egg {
+            font-size: 90px;
+            margin: 20px 0;
+            display: inline-block;
+            animation: shake 0.5s infinite;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <header>
+        <span class="logo">🌈 にじいろモンスター</span>
+        <div class="points-display">🪙 <span id="points-val">0</span> RP</div>
+    </header>
+
+    <!-- 単元情報の表示 -->
+    <div style="font-size: 15px; font-weight: bold; color: #4A90E2; background-color: #EBF3F9; padding: 8px 12px; border-radius: 12px; margin-bottom: 15px; border: 2px solid #74B9FF; display: inline-block;">
+        小学３年　Let's Try 1　ユニット４「I like blue.」
+    </div>
+
+    <!-- モード選択画面 -->
+    <div id="mode-selection" class="mode-selection">
+        <div style="font-size: 21px; font-weight: bold; margin-bottom: 10px;">
+            <span class="ruby">どちらの れんしゅうを する？</span>
+            どちらの練習をする？
+        </div>
+        
+        <div class="mode-card" onclick="startSetup('q_mode')">
+            <div class="mode-title">❶ にじモンにしつもんする</div>
+            <div class="mode-desc">
+                Do you like ...? とにじモンにきいてみよう！
+                <span class="translation">「あなたは〜がすきですか？」とたずねる練習</span>
+            </div>
+        </div>
+
+        <div class="mode-card" onclick="startSetup('a_mode')">
+            <div class="mode-title">❷ にじモンのしつもんに答える</div>
+            <div class="mode-desc">
+                Yes, I do. / No, I don't. でこたえよう！
+                <span class="translation">「はい、すきです」「いいえ、すきではないです」と答える練習</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ゲームプレイ画面 -->
+    <div id="game-play-area" class="game-play-area">
+        
+        <!-- モンスター表示 -->
+        <div class="monster-box">
+            <div id="monster-img" class="monster-avatar">👾</div>
+            <div>
+                <span id="monster-name" class="monster-name">にじモン</span>
+            </div>
+            <div>
+                <div id="monster-speech" class="speech-bubble">
+                    <span id="speech-text" class="speech-bubble-text">Hello! I'm Nijimon.</span>
+                    <span id="speech-trans" class="speech-bubble-trans">こんにちは！ぼくはにじモンだよ。</span>
+                </div>
+                <button id="btn-play-speech" class="btn-audio" title="おんせいをきく">🔊</button>
+            </div>
+        </div>
+
+        <!-- 評価スター -->
+        <div id="stars-display" class="stars-container"></div>
+
+        <!-- プレイヤーアクション -->
+        <div class="player-panel">
+            <div id="action-instruction" class="instruction">まずは あいさつを しよう！</div>
+            
+            <div id="target-badge-container" style="display: none;">
+                <span id="target-item-badge" class="target-item-badge">
+                    ⚽ soccer
+                    <span>(サッカー)</span>
+                </span>
+            </div>
+
+            <!-- 音声お手本ガイド（文全体・日本語訳つき） -->
+            <div id="guide-audio-container" style="display: none; margin-bottom: 12px; flex-direction: column; align-items: center;">
+                <div>
+                    <span id="guide-text" style="font-size: 22px; font-weight: bold; color: var(--primary-color);">Hello! I'm...</span>
+                    <button id="btn-guide-audio" class="btn-audio" title="おてほんをきく">🔊</button>
+                </div>
+                <span id="guide-translation" style="font-size: 14px; color: #7f8c8d; margin-top: 4px; font-weight: bold;">(こんにちは！私は[なまえ]です。)</span>
+            </div>
+
+            <!-- アクションボタン群 -->
+            <div id="action-buttons">
+                <!-- ステップA: あいさつ -->
+                <button id="btn-greet" class="btn btn-primary">
+                    🎤 おして「Hello! I'm [なまえ].」と言う
+                </button>
+
+                <!-- 答える側ステップB: 選択肢 -->
+                <div id="answer-choices" class="choices-row" style="display: none;">
+                    <button onclick="selectAnsChoice('yes')" class="choice-card-btn btn-choice-yes">
+                        Yes, I do.
+                        <span style="font-size: 12px; margin-top: 3px; font-weight: normal; opacity: 0.95;">はい、すきです。</span>
+                    </button>
+                    <button onclick="selectAnsChoice('no')" class="choice-card-btn btn-choice-no">
+                        No, I don't.
+                        <span style="font-size: 12px; margin-top: 3px; font-weight: normal; opacity: 0.95;">いいえ、すきじゃないです。</span>
+                    </button>
+                </div>
+
+                <!-- 各種発話起動ボタン -->
+                <button id="btn-trigger-mic" class="btn btn-warning" style="display: none;">🎤 おして発話する</button>
+
+                <!-- 次に進むボタン -->
+                <button id="btn-next-round" class="btn btn-success" style="display: none; box-shadow: 0 5px 0px #27ae60;">つぎのにじモンに会う！ ➔</button>
+            </div>
+
+            <!-- マイクステータス -->
+            <div id="mic-indicator" class="mic-indicator">
+                <div class="pulse"></div>
+                <span id="mic-status-text">こえをきいているよ...</span>
+            </div>
+
+            <!-- 認識されたテキスト -->
+            <div id="recognized-result" class="feedback-text"></div>
+        </div>
+
+        <button onclick="quitGame()" class="btn btn-nav" style="margin-top: 5px;">◀ モードをえらびなおす</button>
+    </div>
+
+    <!-- ガチャ＆コレクション -->
+    <div class="gacha-section">
+        <h3>🎁 にじいろガチャ</h3>
+        <div class="gacha-area">
+            <button id="btn-gacha" class="btn btn-warning" style="width: 100%; font-size: 20px;" disabled>
+                ガチャをまわす（50 RP）
+            </button>
+        </div>
+        
+        <div class="collection-title">
+            <span>🌟 オリジナルスタンプブック (シールちょう)</span>
+            <span><span id="stamp-count-val">0</span>/100</span>
+        </div>
+        <div id="stamp-grid" class="stamp-grid">
+            <!-- スタンプマス -->
+        </div>
+    </div>
+</div>
+
+<!-- ガチャアニメーションオーバーレイ (最初から出ないようにインラインで非表示) -->
+<div id="gacha-overlay" class="gacha-overlay" style="display: none;">
+    <div class="gacha-card">
+        <h2 id="gacha-title" style="color: #FFD200; margin-top: 0;">カプセルポン！</h2>
+        <div id="gacha-egg" class="gacha-egg">🥚</div>
+        <div id="gacha-stamp-preview" class="big-stamp-preview"></div>
+        <div id="gacha-item-display" style="font-size: 22px; font-weight: bold; min-height: 40px; margin-bottom: 20px;"></div>
+        <button onclick="closeGacha()" class="btn btn-success" style="width: 100%;">やったー！おす！</button>
+    </div>
+</div>
+
+<script>
+    // --- データ定義（Unit 4準拠） ---
+    const COLORS = [
+        {en: 'red', ja: 'あか', emoji: '❤️'},
+        {en: 'blue', ja: 'あお', emoji: '💙'},
+        {en: 'green', ja: 'みどり', emoji: '💚'},
+        {en: 'yellow', ja: 'きいろ', emoji: '💛'},
+        {en: 'pink', ja: 'ピンク', emoji: '💗'},
+        {en: 'black', ja: 'くろ', emoji: '🖤'},
+        {en: 'white', ja: 'しろ', emoji: '🤍'},
+        {en: 'orange', ja: 'オレンジ', emoji: '🍊'},
+        {en: 'purple', ja: 'むらさき', emoji: '💜'},
+        {en: 'brown', ja: 'ちゃいろ', emoji: '🤎'}
+    ];
+
+    const SPORTS = [
+        {en: 'soccer', ja: 'サッカー', emoji: '⚽'},
+        {en: 'baseball', ja: 'やきゅう', emoji: '⚾'},
+        {en: 'basketball', ja: 'バスケ', emoji: '🏀'},
+        {en: 'dodgeball', ja: 'ドッジボール', emoji: '🏐'},
+        {en: 'swimming', ja: 'すいえい', emoji: '🏊'}
+    ];
+
+    const FOODS = [
+        {en: 'ice cream', ja: 'アイス', emoji: '🍦'},
+        {en: 'pudding', ja: 'プリン', emoji: '🍮'},
+        {en: 'milk', ja: 'ぎゅうにゅう', emoji: '🥛'},
+        {en: 'orange juice', ja: 'ジュース', emoji: '🍹'}
+    ];
+
+    const VEGGIES = [
+        {en: 'onion', ja: 'たまねぎ', emoji: '🧅'},
+        {en: 'green pepper', ja: 'ピーマン', emoji: '🫑'},
+        {en: 'cucumber', ja: 'きゅうり', emoji: '🥒'},
+        {en: 'carrot', ja: 'にんじん', emoji: '🥕'}
+    ];
+
+    // 全てのターゲット品
+    const ALL_ITEMS = [...COLORS, ...SPORTS, ...FOODS, ...VEGGIES];
+
+    // にじモンたちの定義
+    const MONSTERS = [
+        {name: 'あおモン', color: 'linear-gradient(135deg, #74B9FF, #0984E3)', emoji: '🦕'},
+        {name: 'あかモン', color: 'linear-gradient(135deg, #FF7675, #D63031)', emoji: '🦖'},
+        {name: 'きーモン', color: 'linear-gradient(135deg, #FFEAA7, #FDCB6E)', emoji: '🐣'},
+        {name: 'みどモン', color: 'linear-gradient(135deg, #55EFC4, #00B894)', emoji: '🐸'},
+        {name: 'ももモン', color: 'linear-gradient(135deg, #F8A5C2, #F78FB3)', emoji: '🐙'}
+    ];
+
+    // --- オリジナルスタンプデータベース (全100種類を設計) ---
+    const STAMPS_DATABASE = [];
+    
+    // 1. メッセージスタンプ
+    const messages = ["GOOD!", "GREAT!", "OK!", "NICE!", "PERFECT", "EXCELLENT", "ME, TOO!", "SUPER!", "HAPPY", "SMILE"];
+    const emojisMessage = ["👍", "🌟", "🙆", "✨", "💯", "🏆", "🤝", "🔥", "😆", "🌞"];
+    for(let i=0; i<10; i++) {
+        STAMPS_DATABASE.push({
+            id: i,
+            label: messages[i],
+            emoji: emojisMessage[i],
+            type: i % 4 === 0 ? 'special' : (i % 3 === 0 ? 'star' : 'heart')
+        });
+    }
+
+    // 2. にじモンフェイススタンプ
+    const emotions = ["HAPPY", "LOVE", "WINK", "FUNNY", "OK!", "WOW!", "COOL", "YES!", "GOOD", "YEAH!"];
+    const emojisMonster = ["🦖", "🦕", "🐸", "🐙", "🐣", "🦁", "🐼", "🐻", "🐨", "🐰"];
+    for(let i=0; i<10; i++) {
+        STAMPS_DATABASE.push({
+            id: 10 + i,
+            label: `${emotions[i]}`,
+            emoji: emojisMonster[i],
+            type: i % 3 === 0 ? 'special' : 'rainbow'
+        });
+    }
+
+    // 3. 単語スタンプ
+    const unitWords = [
+        "RED", "BLUE", "GREEN", "YELLOW", "PINK", "BLACK", "WHITE", "ORANGE", "PURPLE", "BROWN",
+        "SOCCER", "BASEBALL", "BASKET", "DODGE", "SWIM", "ICE", "PUDDING", "MILK", "JUICE", "RAINBOW",
+        "DUCK", "TURTLE", "ONION", "PEPPER", "CARROT", "APPLE", "BANANA", "GRAPE", "CHERRY", "PEACH"
+    ];
+    const wordEmojis = [
+        "❤️", "💙", "💚", "💛", "💗", "🖤", "🤍", "🍊", "💜", "🤎",
+        "⚽", "⚾", "🏀", "🏐", "🏊", "🍦", "🍮", "🥛", "🍹", "🌈",
+        "🦆", "🐢", "🧅", "🫑", "🥕", "🍎", "🍌", "🍇", "🍒", "🍑"
+    ];
+    for(let i=0; i<30; i++) {
+        STAMPS_DATABASE.push({
+            id: 20 + i,
+            label: unitWords[i],
+            emoji: wordEmojis[i],
+            type: i % 5 === 0 ? 'special' : (i % 3 === 0 ? 'star' : (i % 2 === 0 ? 'heart' : 'rainbow'))
+        });
+    }
+
+    // 4. 残り50種のコレクションシミュレート用
+    const extraStickers = [
+        "👑", "✨", "🎈", "🎉", "🛹", "🎮", "🧸", "🍿", "🍩", "🍪", "🧁", "🍫", "🍬", "🍭", "🍍", "🍕", "🍔", "🍟", "🌭", "🐱",
+        "🐶", "🦊", "🐯", "🐔", "🐧", "🐦", "🐤", "🦅", "🦉", "🐝", "🐛", "🦋", "🐌", "🐞", "🐠", "🐙", "🦑", "🌸", "🌻", "🍁",
+        "🍀", "🍄", "🎄", "⭐", "🌙", "☀️", "☁️", "⚡", "❄️", "🔥"
+    ];
+    for(let i=0; i<50; i++) {
+        STAMPS_DATABASE.push({
+            id: 50 + i,
+            label: `DECO${i+1}`,
+            emoji: extraStickers[i],
+            type: i % 7 === 0 ? 'special' : (i % 3 === 0 ? 'star' : (i % 2 === 0 ? 'heart' : 'rainbow'))
+        });
+    }
+
+    // --- 状態管理 ---
+    let points = 0;
+    let collectedStamps = [];
+    let currentMode = '';
+    let currentStep = 'greet'; 
+    let currentMonster = null;
+    let currentItem = null;
+    let expectedAnswerType = '';
+    let textToSpeakHelper = '';
+    let lastWonStamp = null;
+    let tempWinStamp = null;
+
+    // UIオブジェクト
+    const modeSelectionEl = document.getElementById('mode-selection');
+    const gamePlayAreaEl = document.getElementById('game-play-area');
+    const pointsValEl = document.getElementById('points-val');
+    
+    const monsterImgEl = document.getElementById('monster-img');
+    const monsterNameEl = document.getElementById('monster-name');
+    const speechTextEl = document.getElementById('speech-text');
+    const speechTransEl = document.getElementById('speech-trans');
+    const btnPlaySpeech = document.getElementById('btn-play-speech');
+    
+    const actionInstructionEl = document.getElementById('action-instruction');
+    const targetBadgeContainer = document.getElementById('target-badge-container');
+    const targetItemBadge = document.getElementById('target-item-badge');
+    
+    const guideAudioContainer = document.getElementById('guide-audio-container');
+    const guideTextEl = document.getElementById('guide-text');
+    const guideTranslationEl = document.getElementById('guide-translation');
+    const btnGuideAudio = document.getElementById('btn-guide-audio');
+    
+    const btnGreet = document.getElementById('btn-greet');
+    const answerChoices = document.getElementById('answer-choices');
+    const btnTriggerMic = document.getElementById('btn-trigger-mic');
+    
+    const micIndicatorEl = document.getElementById('mic-indicator');
+    const recognizedResultEl = document.getElementById('recognized-result');
+    const starsDisplayEl = document.getElementById('stars-display');
+    
+    const btnGacha = document.getElementById('btn-gacha');
+    const stampGridEl = document.getElementById('stamp-grid');
+    const stampCountValEl = document.getElementById('stamp-count-val');
+    
+    const btnNextRound = document.getElementById('btn-next-round');
+
+    const gachaOverlay = document.getElementById('gacha-overlay');
+    const gachaTitle = document.getElementById('gacha-title');
+    const gachaEggEl = document.getElementById('gacha-egg');
+    const gachaStampPreview = document.getElementById('gacha-stamp-preview');
+    const gachaItemDisplay = document.getElementById('gacha-item-display');
+
+    // --- 音声合成 (TTS) 女性ボイス固定処理 ---
+    let selectedFemaleVoice = null;
+
+    function getFemaleVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        
+        const enVoices = voices.filter(v => v.lang.startsWith('en'));
+        if (enVoices.length === 0) return null;
+        
+        // 男性名のキーワードが含まれる音声を除外
+        const maleKeywords = ['david', 'mark', 'george', 'ichabod', 'male', 'sharon_male', 'microsoft david', 'microsoft mark'];
+        const filteredVoices = enVoices.filter(v => {
+            const nameLower = v.name.toLowerCase();
+            return !maleKeywords.some(keyword => nameLower.includes(keyword));
+        });
+        
+        // 女性英語音声の候補
+        const femaleKeywords = ['zira', 'samantha', 'karen', 'hazel', 'victoria', 'veena', 'tessa', 'moira', 'fiona', 'google us english', 'female'];
+        for (const keyword of femaleKeywords) {
+            const found = filteredVoices.find(v => v.name.toLowerCase().includes(keyword));
+            if (found) return found;
+        }
+        
+        if (filteredVoices.length > 0) return filteredVoices[0];
+        return enVoices[0];
+    }
+
+    function initVoice() {
+        if (!('speechSynthesis' in window)) return;
+        selectedFemaleVoice = getFemaleVoice();
+    }
+
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = initVoice;
+        initVoice();
+    }
+
+    function speakEnglish(text, speed = 0.85) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = speed;
+            
+            initVoice();
+            if (selectedFemaleVoice) {
+                utterance.voice = selectedFemaleVoice;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    // にじモンの声を再生
+    btnPlaySpeech.addEventListener('click', () => {
+        if (textToSpeakHelper) {
+            speakEnglish(textToSpeakHelper);
+        }
+    });
+
+    // お手本音声を再生
+    btnGuideAudio.addEventListener('click', () => {
+        const guideTxt = guideTextEl.textContent;
+        const cleanTxt = guideTxt.replace('[なまえ]', 'Kenta').replace('[Name]', 'Kenta');
+        speakEnglish(cleanTxt);
+    });
+
+    // --- 音声認識 (Speech Recognition) 設定 ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+    } else {
+        // alertの代わりに画面上にエラー表示
+        actionInstructionEl.textContent = "⚠️ お使いのブラウザは音声認識に対応していません。Google Chromeなどでお試しください。";
+    }
+
+    // --- ゲーム進行ロジック ---
+
+    function startSetup(mode) {
+        currentMode = mode;
+        modeSelectionEl.style.display = 'none';
+        gamePlayAreaEl.style.display = 'block';
+        resetRound();
+    }
+
+    function resetRound() {
+        currentMonster = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+        monsterImgEl.textContent = currentMonster.emoji;
+        monsterImgEl.style.background = currentMonster.color;
+        monsterNameEl.textContent = currentMonster.name;
+
+        currentItem = ALL_ITEMS[Math.floor(Math.random() * ALL_ITEMS.length)];
+
+        currentStep = 'greet';
+        starsDisplayEl.textContent = '';
+        recognizedResultEl.textContent = '';
+        
+        targetBadgeContainer.style.display = 'none';
+        answerChoices.style.display = 'none';
+        btnTriggerMic.style.display = 'none';
+        btnNextRound.style.display = 'none';
+        btnGreet.style.display = 'inline-block';
+        
+        speechTextEl.textContent = `Hello! I'm ${currentMonster.name}.`;
+        speechTransEl.textContent = `こんにちは！ぼくは「${currentMonster.name}」だよ。`;
+        textToSpeakHelper = `Hello! I'm ${currentMonster.name}.`;
+        
+        actionInstructionEl.textContent = "まずは にじモンに あいさつを しよう！";
+        
+        guideAudioContainer.style.display = 'flex';
+        guideTextEl.textContent = "Hello! I'm [なまえ].";
+        guideTranslationEl.textContent = "(こんにちは！私は[なまえ]です。)";
+
+        setTimeout(() => {
+            speakEnglish(textToSpeakHelper);
+        }, 300);
+    }
+
+    function triggerMicInput(expectedType) {
+        if (!recognition) {
+            actionInstructionEl.textContent = "⚠️ マイクを使用できません。Chromeブラウザ等でお試しください。";
+            return;
+        }
+
+        micIndicatorEl.style.display = 'flex';
+        recognizedResultEl.textContent = '';
+        recognition.start();
+
+        recognition.onresult = (event) => {
+            const rawSpeech = event.results[0][0].transcript.toLowerCase().trim();
+            const speech = rawSpeech.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+            
+            recognizedResultEl.textContent = `あなたが言ったこと: "${rawSpeech}"`;
+
+            if (expectedType === 'greet') {
+                checkGreeting(speech);
+            } else if (expectedType === 'question') {
+                checkQuestion(speech);
+            } else if (expectedType === 'answer') {
+                checkAnswer(speech);
+            }
+        };
+
+        recognition.onspeechend = () => {
+            recognition.stop();
+            micIndicatorEl.style.display = 'none';
+        };
+
+        recognition.onerror = (event) => {
+            console.error(event.error);
+            micIndicatorEl.style.display = 'none';
+            showWarningReaction("もういちど 大きなこえで 言ってみよう！");
+        };
+    }
+
+    btnGreet.addEventListener('click', () => {
+        triggerMicInput('greet');
+    });
+
+    function checkGreeting(speech) {
+        const hasHello = speech.includes('hello') || speech.includes('hi');
+        const hasIm = speech.includes("i'm") || speech.includes("i am") || speech.includes("im");
+
+        if (hasHello && hasIm) {
+            showSuccessReaction(3);
+            points += 25;
+            updatePoints();
+
+            setTimeout(() => {
+                transitionToMainTopic();
+            }, 1800);
+        } else {
+            showWarningReaction("おしい！「Hello!」と「I'm...」の両方を言ってみよう！");
+            speechTextEl.textContent = "Hmm? 'Hello! I'm...' って言ってね！";
+            speechTransEl.textContent = "(ん？『Hello! I'm...』って言ってね！)";
+            textToSpeakHelper = "Hello! I'm...";
+        }
+    }
+
+    function transitionToMainTopic() {
+        starsDisplayEl.textContent = '';
+        recognizedResultEl.textContent = '';
+        btnGreet.style.display = 'none';
+        
+        if (currentMode === 'q_mode') {
+            currentStep = 'question';
+            actionInstructionEl.textContent = "にじモンに すきかどうか 聞いてみよう！";
+            
+            targetBadgeContainer.style.display = 'block';
+            targetItemBadge.innerHTML = `${currentItem.emoji} ${currentItem.en} <span>(${currentItem.ja})</span>`;
+            
+            speechTextEl.textContent = "What do you want to ask?";
+            speechTransEl.textContent = "なにか ぼくに ききたいことある？";
+            textToSpeakHelper = "What do you want to ask?";
+            
+            btnTriggerMic.style.display = 'inline-block';
+            btnTriggerMic.innerHTML = `🎤 おして「Do you like ${currentItem.en}?」と聞く`;
+            
+            guideAudioContainer.style.display = 'flex';
+            guideTextEl.textContent = `Do you like ${currentItem.en}?`;
+            guideTranslationEl.textContent = `(あなたは ${currentItem.ja} がすきですか？)`;
+            
+        } else {
+            currentStep = 'setup_topic';
+            actionInstructionEl.textContent = "にじモンの しつもんを よく聞いてね！";
+            
+            const questionText = `Do you like ${currentItem.en}?`;
+            speechTextEl.textContent = questionText;
+            speechTransEl.textContent = `きみは「${currentItem.ja}」がすきですか？`;
+            textToSpeakHelper = questionText;
+            
+            targetBadgeContainer.style.display = 'block';
+            targetItemBadge.innerHTML = `${currentItem.emoji} ${currentItem.en} <span>(${currentItem.ja})</span>`;
+
+            speakEnglish(textToSpeakHelper);
+
+            guideAudioContainer.style.display = 'none';
+            answerChoices.style.display = 'flex';
+        }
+    }
+
+    btnTriggerMic.addEventListener('click', () => {
+        if (currentStep === 'question') {
+            triggerMicInput('question');
+        } else if (currentStep === 'answer') {
+            triggerMicInput('answer');
+        }
+    });
+
+    function checkQuestion(speech) {
+        const hasDoYouLike = speech.includes('do you') && speech.includes('like');
+        const hasItem = speech.includes(currentItem.en);
+
+        if (hasDoYouLike && hasItem) {
+            showSuccessReaction(3);
+            points += 30;
+            updatePoints();
+
+            setTimeout(() => {
+                const prefers = Math.random() > 0.4;
+                if (prefers) {
+                    speechTextEl.textContent = `Yes, I do! I love ${currentItem.en}!`;
+                    speechTransEl.textContent = `はい、すきです！ぼくは「${currentItem.ja}」が大好き！`;
+                    textToSpeakHelper = `Yes, I do! I love ${currentItem.en}!`;
+                } else {
+                    speechTextEl.textContent = `No, I don't. I don't like ${currentItem.en}.`;
+                    speechTransEl.textContent = `いいえ、すきじゃないです。ぼくは「${currentItem.ja}」はにがてだよ。`;
+                    textToSpeakHelper = `No, I don't. I don't like ${currentItem.en}.`;
+                }
+                speakEnglish(textToSpeakHelper);
+                actionInstructionEl.textContent = "すごーい！バッチリ質問できたね！";
+                btnTriggerMic.style.display = 'none';
+                guideAudioContainer.style.display = 'none';
+
+                showNextButton();
+            }, 1800);
+
+        } else {
+            showWarningReaction("おしい！「Do you like...」とはっきり言おう！");
+            speechTextEl.textContent = `Hmm? 'Do you like ${currentItem.en}?' ときいてね！`;
+            speechTransEl.textContent = `(ん？『Do you like ${currentItem.en}?』ってきいてみてね！)`;
+            textToSpeakHelper = `Do you like ${currentItem.en}?`;
+        }
+    }
+
+    function selectAnsChoice(choice) {
+        expectedAnswerType = choice;
+        answerChoices.style.display = 'none';
+        
+        btnTriggerMic.style.display = 'inline-block';
+        guideAudioContainer.style.display = 'flex';
+
+        if (choice === 'yes') {
+            btnTriggerMic.innerHTML = "🎤 おして「Yes, I do.」と言う";
+            guideTextEl.textContent = "Yes, I do.";
+            guideTranslationEl.textContent = "(はい、すきです。)";
+            actionInstructionEl.textContent = "「Yes, I do.」と言ってみよう！";
+        } else {
+            btnTriggerMic.innerHTML = "🎤 おして「No, I don't.」と言う";
+            guideTextEl.textContent = "No, I don't.";
+            guideTranslationEl.textContent = "(いいえ、すきじゃないです。)";
+            actionInstructionEl.textContent = "「No, I don't.」と言ってみよう！";
+        }
+        currentStep = 'answer';
+    }
+
+    // 重複したelse分岐を修正・統合して構文エラーを完全解決
+    function checkAnswer(speech) {
+        if (expectedAnswerType === 'yes') {
+            const hasYes = speech.includes('yes');
+            const hasNo = speech.includes('no') || speech.includes("don't") || speech.includes("dont");
+
+            if (hasYes && !hasNo) {
+                showSuccessReaction(3);
+                points += 30;
+                updatePoints();
+
+                setTimeout(() => {
+                    speechTextEl.textContent = "Me, too! We are friends!";
+                    speechTransEl.textContent = "ぼくもだよ！これでぼくたちは「ともだち」だね！";
+                    textToSpeakHelper = "Me, too! We are friends!";
+                    speakEnglish(textToSpeakHelper);
+                    actionInstructionEl.textContent = "ともだちになれたよ！うれしいね！";
+                    btnTriggerMic.style.display = 'none';
+                    guideAudioContainer.style.display = 'none';
+
+                    showNextButton();
+                }, 1800);
+            } else {
+                showWarningReaction("おしい！「Yes, I do.」と言ってみよう！");
+                speechTextEl.textContent = "Hmm? 'Yes, I do.' って言ってね！";
+                speechTransEl.textContent = "(ん？『Yes, I do.』って言ってみてね！)";
+                textToSpeakHelper = "Yes, I do.";
+            }
+        } else {
+            const hasNo = speech.includes('no') || speech.includes("don't") || speech.includes("dont") || speech.includes("do not");
+            const hasYes = speech.includes('yes');
+
+            if (hasNo && !hasYes) {
+                showSuccessReaction(3);
+                points += 30;
+                updatePoints();
+
+                setTimeout(() => {
+                    speechTextEl.textContent = "Oh, I see! That's okay!";
+                    speechTransEl.textContent = "そうなんだね！ちがってもいいんだよ！";
+                    textToSpeakHelper = "Oh, I see! That's okay!";
+                    speakEnglish(textToSpeakHelper);
+                    actionInstructionEl.textContent = "すききらいを じょうずに伝えられたね！";
+                    btnTriggerMic.style.display = 'none';
+                    guideAudioContainer.style.display = 'none';
+
+                    showNextButton();
+                }, 1800);
+            } else {
+                showWarningReaction("おしい！「No, I don't.」と言ってみよう！");
+                speechTextEl.textContent = "Hmm? 'No, I don't.' って言ってね！";
+                speechTransEl.textContent = "(ん？『No, I don't.』って言ってみてね！)";
+                textToSpeakHelper = "No, I don't.";
+            }
+        }
+    }
+
+    function showSuccessReaction(starCount) {
+        monsterImgEl.style.transform = 'scale(1.2) rotate(12deg)';
+        let stars = '';
+        for (let i = 0; i < starCount; i++) {
+            stars += '⭐';
+        }
+        starsDisplayEl.textContent = stars;
+
+        setTimeout(() => {
+            monsterImgEl.style.transform = 'scale(1) rotate(0)';
+        }, 1200);
+    }
+
+    function showWarningReaction(subInstruction) {
+        monsterImgEl.style.transform = 'scale(0.85) rotate(-10deg)';
+        starsDisplayEl.textContent = '❌ おしい！';
+        actionInstructionEl.textContent = subInstruction;
+
+        setTimeout(() => {
+            monsterImgEl.style.transform = 'scale(1) rotate(0)';
+        }, 1200);
+    }
+
+    function quitGame() {
+        gamePlayAreaEl.style.display = 'none';
+        modeSelectionEl.style.display = 'flex';
+        window.speechSynthesis.cancel();
+    }
+
+    function showNextButton() {
+        btnTriggerMic.style.display = 'none';
+        btnGreet.style.display = 'none';
+        answerChoices.style.display = 'none';
+        guideAudioContainer.style.display = 'none';
+        
+        btnNextRound.style.display = 'inline-block';
+        actionInstructionEl.textContent = "できたね！ボタンをおして、つぎにすすもう！";
+    }
+
+    btnNextRound.addEventListener('click', () => {
+        btnNextRound.style.display = 'none';
+        resetRound();
+    });
+
+    // --- ガチャ・オリジナルスタンプシステム ---
+
+    function updatePoints() {
+        pointsValEl.textContent = points;
+        btnGacha.disabled = points < 50;
+    }
+
+    btnGacha.addEventListener('click', () => {
+        if (points < 50) return;
+        
+        points -= 50;
+        updatePoints();
+
+        gachaOverlay.style.display = 'flex';
+        gachaTitle.textContent = "カプセルポン！";
+        gachaEggEl.style.display = 'inline-block';
+        gachaEggEl.style.animation = 'shake 0.15s infinite';
+        gachaStampPreview.style.display = 'none';
+        gachaItemDisplay.textContent = 'なにが出るかな...？ ワクワク！';
+
+        setTimeout(() => {
+            gachaEggEl.style.display = 'none';
+            
+            const winStamp = STAMPS_DATABASE[Math.floor(Math.random() * STAMPS_DATABASE.length)];
+            tempWinStamp = winStamp;
+
+            gachaStampPreview.className = `big-stamp-preview stamp-cell active type-${winStamp.type} new-badge`;
+            gachaStampPreview.innerHTML = `
+                <div class="stamp-inner">
+                    <span class="stamp-emoji" style="font-size: 48px;">${winStamp.emoji}</span>
+                    <span class="stamp-label" style="font-size: 14px; padding: 2px 8px; border-radius: 6px; margin-top: 5px;">${winStamp.label}</span>
+                </div>
+            `;
+            gachaStampPreview.style.display = 'flex';
+            
+            gachaTitle.textContent = "スタンプがでたよ！";
+            gachaItemDisplay.textContent = `「 ${winStamp.label} 」をてにいれる？`;
+        }, 2000);
+    });
+
+    function closeGacha() {
+        if (tempWinStamp) {
+            if (!collectedStamps.includes(tempWinStamp.id)) {
+                collectedStamps.push(tempWinStamp.id);
+                lastWonStamp = tempWinStamp;
+            }
+            updateStampGrid();
+            
+            const targetCell = Array.from(stampGridEl.children).find(child => child.dataset.stampId == tempWinStamp.id);
+            if (targetCell) {
+                targetCell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                targetCell.classList.add('new-badge');
+                
+                setTimeout(() => {
+                    targetCell.classList.remove('new-badge');
+                }, 3000);
+            }
+            
+            tempWinStamp = null;
+        }
+        gachaOverlay.style.display = 'none';
+        gachaEggEl.textContent = '🥚';
+    }
+
+    function updateStampGrid() {
+        stampGridEl.innerHTML = '';
+        const totalStampsCount = 100;
+        stampCountValEl.textContent = collectedStamps.length;
+
+        for (let i = 0; i < totalStampsCount; i++) {
+            const stampData = STAMPS_DATABASE[i];
+            const isOwned = collectedStamps.includes(stampData.id);
+
+            const cell = document.createElement('div');
+            cell.dataset.stampId = stampData.id;
+            
+            if (isOwned) {
+                cell.className = `stamp-cell active type-${stampData.type}`;
+                cell.innerHTML = `
+                    <div class="stamp-inner">
+                        <span class="stamp-emoji">${stampData.emoji}</span>
+                        <span class="stamp-label">${stampData.label}</span>
+                    </div>
+                `;
+            } else {
+                cell.className = 'stamp-cell';
+                cell.innerHTML = `<span style="font-size: 12px; color: #BDC3C7; font-weight: bold;">${stampData.id + 1}</span>`;
+            }
+            stampGridEl.appendChild(cell);
+        }
+    }
+
+    updatePoints();
+    updateStampGrid();
+</script>
+</body>
+</html>
